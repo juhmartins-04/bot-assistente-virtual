@@ -1,5 +1,5 @@
 import { OPERACAO_COMPLETA } from './operacao';
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Clock3, MessageCircle, Play, Sparkles } from 'lucide-react'
 import { CONTATO, linkComercial, PLANOS, SEGMENTOS } from './comercial'
 import { MODELOS } from './negocio'
@@ -22,6 +22,16 @@ function BotaoContato({ children = 'Quero testar por 14 dias', plano, secundario
 export default function Landing() {
   const { tema, alternar } = useTema()
   const [demoConfig, setDemoConfig] = useState(null)
+  const heroActions = useRef(null)
+  const [heroFora, setHeroFora] = useState(false)
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || !heroActions.current) return
+    const observer = new IntersectionObserver(([entry]) => {
+      setHeroFora(!entry.isIntersecting && entry.boundingClientRect.bottom < 0)
+    })
+    observer.observe(heroActions.current)
+    return () => observer.disconnect()
+  }, [])
   useEffect(() => {
     if (!OPERACAO_COMPLETA) return;
     function clique(event) {
@@ -42,21 +52,21 @@ export default function Landing() {
         <a href="/" className="pr-brand" aria-label="Prontô, página inicial"><span className="pr-brand-icon"><Sparkles size={20} /></span>Prontô<span className="pr-brand-dot">.</span></a>
         <nav className="pr-nav" aria-label="Navegação principal">
           <a href="#como-funciona">Como funciona</a>
-          <a href="#exemplos">Exemplos de páginas</a>
+          <a href="#exemplos"><span className="pr-nav-desktop">Exemplos de páginas</span><span className="pr-nav-mobile">Exemplos</span></a>
           <a href="#planos">Planos</a>
-          <a href="/painel" className="pr-panel-link">Acessar painel<ArrowRight size={14} aria-hidden="true" /></a>
-          <BotaoTema tema={tema} alternar={alternar} />
+          <a href="/painel" className="pr-panel-link"><span className="pr-nav-desktop">Acessar painel</span><span className="pr-nav-mobile">Painel</span><ArrowRight size={14} aria-hidden="true" /></a>
         </nav>
+        <BotaoTema tema={tema} alternar={alternar} />
       </header>
 
       <main id="conteudo">
         <section className="pr-hero pr-container" aria-labelledby="titulo-principal">
           <div className="pr-hero-copy">
             <p className="pr-eyebrow"><span className="pr-small-line" />ATENDIMENTO DIGITAL SIMPLES</p>
-            <h1 id="titulo-principal">Seu negócio<br />continua respondendo.<br /><em>Mesmo quando<br className="pr-desktop-break" /> você para.</em></h1>
-            <p className="pr-lead">Uma página com a sua marca, serviços e contato. Um assistente que responde às dúvidas na hora e leva a conversa para o WhatsApp. Já tem site? Instalo só o assistente nele.</p>
-            <div className="pr-hero-actions">
-              <BotaoContato />
+            <h1 id="titulo-principal">Seu negócio continua respondendo.<em>Mesmo quando você para.</em></h1>
+            <p className="pr-lead">Uma página profissional com a sua marca e um assistente para responder dúvidas e encaminhar clientes ao WhatsApp. Já tem site? Instalo só o assistente nele.</p>
+            <div className="pr-hero-actions" ref={heroActions}>
+              <BotaoContato>Testar grátis por 14 dias</BotaoContato>
               <button className="pr-play-link" type="button" aria-haspopup="dialog" onClick={e => setDemoConfig({ gatilho:e.currentTarget })}><Play size={14} fill="currentColor" aria-hidden="true" />Veja funcionar</button>
             </div>
             <p className="pr-micro"><Check size={14} aria-hidden="true" />Sem taxa de adesão. Sem fidelidade.</p>
@@ -72,7 +82,7 @@ export default function Landing() {
 
         <PersonalizarDemonstracao onAbrir={setDemoConfig}/>
 
-        <section className="pr-section pr-container" aria-labelledby="titulo-diferencial"><div className="pr-section-heading"><p className="pr-eyebrow">CONFIGURAÇÃO E ACOMPANHAMENTO COMIGO</p><h2 id="titulo-diferencial">Uma ferramenta simples.<br/><em>Uma pessoa para deixar pronta.</em></h2><p>Eu organizo suas informações, preparo a página e acompanho os ajustes. Você aprova o conteúdo antes de publicar.</p></div><div className="pr-difference-grid"><article><Sparkles size={22}/><h3>Configuração feita para o seu negócio</h3><p>Nome, cores, serviços e perguntas escolhidos com você, dentro do modelo contratado.</p></article><article><Check size={22}/><h3>Informações que você aprova</h3><p>Seu cliente recebe os horários, preços e orientações que você decidiu mostrar.</p></article><article><MessageCircle size={22}/><h3>Suporte direto com a Julia</h3><p>Até duas solicitações agrupadas de conteúdo por mês. Prazos combinados na implantação.</p></article></div></section>
+        <section className="pr-section pr-container" aria-labelledby="titulo-diferencial"><div className="pr-section-heading"><p className="pr-eyebrow">CONFIGURAÇÃO E ACOMPANHAMENTO COMIGO</p><h2 id="titulo-diferencial">Uma ferramenta simples.<br/><em>Uma pessoa para deixar pronta.</em></h2><p>Sou a Julia, da área de tecnologia e experiência do cliente. Eu preparo a página, organizo suas informações e acompanho os ajustes. Você aprova antes de publicar.</p></div><div className="pr-difference-grid"><article><Sparkles size={22}/><h3>Configuração feita para o seu negócio</h3><p>Nome, cores, serviços e perguntas escolhidos com você, dentro do modelo contratado.</p></article><article><Check size={22}/><h3>Informações que você aprova</h3><p>Seu cliente recebe os horários, preços e orientações que você decidiu mostrar.</p></article><article><MessageCircle size={22}/><h3>Suporte direto com a Julia</h3><p>Até duas solicitações agrupadas de conteúdo por mês. Prazos combinados na implantação.</p></article></div></section>
 
         <section className="pr-section pr-container" id="exemplos" aria-labelledby="titulo-modelos">
           <div className="pr-section-heading"><p className="pr-eyebrow">SUA MARCA TAMBÉM MERECE UM LUGAR PRÓPRIO</p><h2 id="titulo-modelos">Imagine o seu negócio<br/><em>em uma página assim.</em></h2><p>Pet, assistência técnica, costura, lavanderia, reparos e beleza: veja como negócios diferentes podem ter sua própria página. Eu personalizo o modelo com a sua marca e as suas informações.</p></div>
@@ -131,6 +141,7 @@ export default function Landing() {
         <section className="pr-final-cta pr-container" aria-labelledby="titulo-teste"><div><p className="pr-eyebrow">PRONTÔ PARA O PRÓXIMO PASSO?</p><h2 id="titulo-teste">Seu atendimento<br />pode começar aqui.</h2><p>Me conte sobre o seu negócio. Eu te mostro como o Prontô pode ajudar.</p></div><div><BotaoContato /><p className="pr-cta-note">Configuração comigo. Teste no seu ritmo.</p></div></section>
       </main>
       <footer className="pr-footer pr-container"><a href="/" className="pr-brand">Prontô<span className="pr-brand-dot">.</span></a><p>Atendimento digital simples.</p><nav aria-label="Links do rodapé"><a href={CONTATO.instagram} target="_blank" rel="noopener noreferrer">Instagram</a><a href="/demo">Demonstração</a><a href="/privacidade">Privacidade</a>{OPERACAO_COMPLETA && <a href="/cliente">Área do cliente</a>}<a href="/painel">Acessar painel</a></nav></footer>
+      {heroFora && !demoConfig && <aside className="pr-mobile-contact" aria-label="Começar com a Prontô"><a href="#planos" className="pr-mobile-plans">Planos</a><a href={linkComercial()} className="pr-button pr-button-primary" target="_blank" rel="noopener noreferrer"><MessageCircle size={17} aria-hidden="true"/>Testar grátis por 14 dias</a></aside>}
       {demoConfig && <DialogoDemonstracao configuracao={demoConfig} onFechar={() => setDemoConfig(null)}/>}
     </div>
   )

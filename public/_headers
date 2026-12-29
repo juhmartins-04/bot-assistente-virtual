@@ -12,10 +12,13 @@
   Cache-Control: no-cache
 /demo
   Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
 /painel
   Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
 /cliente
   Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
 /privacidade
   Cache-Control: no-cache
 /p/*
@@ -44,3 +47,8 @@
 /demos/*
   Cache-Control: no-cache
   X-Robots-Tag: noindex, nofollow
+
+/tema-inicial.js
+  Cache-Control: no-cache
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

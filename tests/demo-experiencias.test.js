@@ -23,7 +23,8 @@ test('vitrine e demonstrações distinguem página, conjunto e instalação no s
   const previous = Object.fromEntries(['window', 'document', 'fetch', 'IS_REACT_ACT_ENVIRONMENT'].map(k => [k, globalThis[k]]))
   const dom = new JSDOM('<div id="root"></div>', { url: 'https://pronto.example/' })
   Object.assign(globalThis, { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true })
-  dom.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} })
+  let telaCompacta = false
+  dom.window.matchMedia = query => ({ matches: query === '(max-width: 600px)' && telaCompacta, addEventListener() {}, removeEventListener() {} })
   dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true }
   globalThis.fetch = () => { throw new Error('A demo não deve acessar a rede neste teste') }
   const { default: React, act } = await import('react')
@@ -135,6 +136,43 @@ test('vitrine e demonstrações distinguem página, conjunto e instalação no s
     assert.equal(document.querySelector('iframe').style.width, '360px')
     await click('Só página')
     assert.match(document.querySelector('iframe').src, /modelo=cartao&experiencia=pagina/)
+
+    // A experiência mobile abre diretamente o widget real, não uma animação.
+    telaCompacta = true
+    dom.reconfigure({ url: 'https://pronto.example/' })
+    await mount(Landing)
+    await click('Veja funcionar')
+    assert.ok(document.querySelector('dialog details.pr-demo-customize:not([open])'))
+    assert.match(document.querySelector('dialog iframe').src, /foco=assistente/)
+    assert.ok(document.querySelector('dialog .pr-demo-next > a'))
+    assert.equal(document.querySelector('.pr-demo-dialog-content .pr-demo-next'), null)
+    await act(async () => {
+      const seletor = document.querySelector('dialog select[aria-label="Segmento da demonstração"]')
+      seletor.value = 'tecnica'
+      seletor.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+      ;[...document.querySelectorAll('dialog button')].find(b => b.textContent === 'Só página').click()
+    })
+    assert.match(document.querySelector('dialog iframe').src, /segmento=tecnica/)
+    assert.doesNotMatch(document.querySelector('dialog iframe').src, /foco=assistente/)
+    assert.match(new URL(document.querySelector('dialog .pr-demo-next a').href).searchParams.get('text'), /assistência técnica.*Só Página/)
+    await act(async () => document.querySelector('[aria-label="Fechar demonstração"]').click())
+    dom.reconfigure({ url: 'https://pronto.example/demo?experiencia=completo' })
+    await mount(DemoPage)
+    assert.equal(button('Celular').getAttribute('aria-pressed'), 'true')
+    assert.equal(document.querySelector('iframe').style.width, '360px')
+    dom.reconfigure({ url: 'https://pronto.example/demo?embed=1&experiencia=completo&foco=assistente' })
+    await mount(DemoPage)
+    assert.ok(document.querySelector('.pr-assistant-focus-page'))
+    assert.ok(document.body.classList.contains('pr-demo-assistant-focus'))
+    assert.equal(dom.window.ATENDENTE_CONFIG.abertoInicialmente, true)
+    assert.equal(dom.window.ATENDENTE_CONFIG.capturarContato, false)
+    assert.equal(dom.window.ATENDENTE_CONFIG.publicId, undefined)
+    assert.ok(document.querySelector('script[src="/atendente-virtual-widget.js"]'))
+    dom.reconfigure({ url: 'https://pronto.example/demo?embed=1&experiencia=pagina&foco=assistente' })
+    await mount(DemoPage)
+    assert.equal(document.querySelector('.pr-assistant-focus-page'), null)
+    assert.equal(document.body.classList.contains('pr-demo-assistant-focus'), false)
+    assert.equal(document.querySelector('script[src="/atendente-virtual-widget.js"]'), null)
   } finally {
     if (root) await act(async () => root.unmount())
     dom.window.close()

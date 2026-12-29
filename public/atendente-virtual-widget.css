@@ -47,4 +47,11 @@
         [data-atendente-widget] :focus-visible { outline: 3px solid var(--avw-texto); outline-offset: 3px; }
         [data-atendente-widget] .avw-fab, [data-atendente-widget] .avw-link-btn, [data-atendente-widget] .avw-lead-continuar, [data-atendente-widget] .avw-lead-pular { min-height: 44px; }
         [data-atendente-widget] .avw-head :focus-visible { outline-color: var(--avw-on-brand); outline-offset: -4px; }
+        [data-atendente-widget] .avw-title, [data-atendente-widget] .avw-msg, [data-atendente-widget] .avw-option { min-width: 0; overflow-wrap: anywhere; }
+        [data-atendente-widget] .avw-panel { max-width: 100%; }
+        @media (max-width: 480px) {
+          [data-atendente-widget] { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); max-width: calc(100% - 24px); }
+          [data-atendente-widget] .avw-panel { width: min(340px, calc(100vw - 24px)); }
+          [data-atendente-widget] .avw-body { max-height: min(420px, max(100px, calc(100dvh - 112px))); overscroll-behavior: contain; }
+        }
         @media (prefers-reduced-motion: reduce) { [data-atendente-widget] * { transition: none !important; transform: none !important; } }

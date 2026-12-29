@@ -11,3 +11,12 @@
 .biz-info p,.biz-service-grid p,.biz-menu p{overflow-wrap:anywhere}
 .biz-skip:focus{background:var(--pr-surface)}
 @media(max-width:540px){.biz-top-actions{gap:8px}.biz-top-actions>span{max-width:110px;font-size:10px}.biz-menu{padding-inline:18px}.biz-menu article{gap:12px}}
+/* Evita barra horizontal nos modelos, inclusive em iframes estreitos. */
+.biz-top,.biz-top-actions,.biz-content,.biz-hero,.biz-info>*,.biz-menu article>div{min-width:0}
+.biz-top a{flex-shrink:0}.biz-top-actions>span,.biz-footer>span,.biz-menu h3,.biz-service-grid h3{overflow-wrap:anywhere}
+.biz-cta{width:max-content;max-width:100%;min-width:0}.biz-cta svg{flex-shrink:0}
+@media(max-width:380px){
+ .biz-page{padding-inline:14px}.biz-top{gap:8px}.biz-top a{font-size:16px}.biz-top-actions>span{font-size:9px;max-width:82px}.biz-top-actions .theme-toggle{width:40px;height:40px;min-width:40px}
+ .biz-about{overflow-wrap:anywhere}.biz-content{padding-top:30px}.biz-avatar{width:76px;height:76px;margin-bottom:20px}
+ .biz-cta{width:100%;gap:8px;padding-inline:12px}.biz-menu article{align-items:flex-start}
+}
